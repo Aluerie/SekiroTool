@@ -53,6 +53,7 @@ public interface ITargetService
     void ToggleTargetView(bool isEnabled);
     bool IsTargetViewEnabled();
     
+    int GetCurrentAnimation();
     int GetLastAct();
     int GetLastKengekiAct();
     void ForceAct(int act);

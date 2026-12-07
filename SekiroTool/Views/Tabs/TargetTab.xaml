@@ -562,7 +562,39 @@
                             Margin="5,0,0,0"
                             VerticalAlignment="Center"
                             ToolTip="Kengeki Act: A counterattack the enemy chooses after they deflect/block player character's attacks"
-                    
+
+                            ToolTipService.InitialShowDelay='100'>
+                            <TextBlock Text="i"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       FontSize="10" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <CheckBox Content="Log Animations" Margin="10,0,0,0"
+                                  IsChecked="{Binding IsAnimationLogEnabled}"
+                                  ToolTip="{Binding AnimationLogFile}">
+                            <CheckBox.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                    <Binding Path="AreOptionsEnabled" />
+                                    <Binding Path="IsValidTarget" />
+                                </MultiBinding>
+                            </CheckBox.IsEnabled>
+                        </CheckBox>
+                        <TextBlock Text="Animation: " Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CurrentAnimation}" VerticalAlignment="Center" MinWidth="40"
+                                   TextAlignment="Right" Foreground="Gold" />
+                        <Border
+                            Background="#3498db"
+                            CornerRadius="10"
+                            Width="12"
+                            Height="12"
+                            Margin="5,0,0,0"
+                            VerticalAlignment="Center"
+                            ToolTip="Animation: the animation the target is playing (3070 is a3070).&#x0A;Log Animations: writes every change, with its exact time, to a CSV in %AppData%\SekiroTool\AnimationLogs,&#x0A;to cut a screen recording made at the same time into one clip per animation."
                             ToolTipService.InitialShowDelay='100'>
                             <TextBlock Text="i"
                                        Foreground="White"

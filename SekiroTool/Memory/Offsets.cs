@@ -61,6 +61,7 @@ public static class Offsets
 
         public const int Modules = 0x1FF8;
 
+        public static readonly int[] ChrTimeActModule = [Modules, 0x10];
         public static readonly int[] ChrDataModule = [Modules, 0x18];
         public static readonly int[] ChrResistModule = [Modules, 0x20];
         public static readonly int[] ChrBehaviorModule = [Modules, 0x28];
@@ -93,6 +94,12 @@ public static class Offsets
             PoisonMax = 0x24,
             BurnMax = 0x2C,
             ShockMax = 0x34
+        }
+
+        public enum ChrTimeActOffsets
+        {
+            // The animation the character is playing, e.g. 3070 for a3070; it changes the moment a new one starts.
+            CurrentAnimation = 0x100,
         }
 
         public enum ChrBehaviorOffsets

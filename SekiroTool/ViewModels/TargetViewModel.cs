@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using SekiroTool.Core;
 using SekiroTool.Enums;
 using SekiroTool.Interfaces;
+using SekiroTool.Services;
 using SekiroTool.Utilities;
 
 namespace SekiroTool.ViewModels;
@@ -13,6 +14,7 @@ public class TargetViewModel : BaseViewModel
     private readonly ITargetService _targetService;
     private readonly IDebugDrawService _debugDrawService;
     private readonly DispatcherTimer _targetTick;
+    private readonly AnimationLogger _animationLogger;
 
     private bool _areOptionsEnabled;
     private bool _isTargetOptionsEnabled;
@@ -58,6 +60,9 @@ public class TargetViewModel : BaseViewModel
     private int _lastAct;
     private int _forceKengekiAct;
     private int _lastKengekiAct;
+    private int _currentAnimation;
+    private bool _isAnimationLogEnabled;
+    private string _animationLogFile = "";
     private bool _isRepeatActEnabled;
     private bool _isRepeatKengekiActEnabled;
 
@@ -79,6 +84,7 @@ public class TargetViewModel : BaseViewModel
         _hotkeyManager = hotkeyManager;
         _targetService = targetService;
         _debugDrawService = debugDrawService;
+        _animationLogger = new AnimationLogger(targetService);
 
         RegisterHotkeys();
 
@@ -141,6 +147,7 @@ public class TargetViewModel : BaseViewModel
             else
             {
                 _targetTick.Stop();
+                IsAnimationLogEnabled = false;
                 // IsRepeatActEnabled = false;
                 // IsCinderPhasedLocked = false;
                 ShowAllResistances = false;
@@ -376,6 +383,35 @@ public class TargetViewModel : BaseViewModel
             _targetService.ForceAct(_forceAct);
             if (_forceAct == 0) IsRepeatActEnabled = false;
         }
+    }
+
+    public int CurrentAnimation
+    {
+        get => _currentAnimation;
+        set => SetProperty(ref _currentAnimation, value);
+    }
+
+    public bool IsAnimationLogEnabled
+    {
+        get => _isAnimationLogEnabled;
+        set
+        {
+            if (!SetProperty(ref _isAnimationLogEnabled, value)) return;
+            if (value)
+            {
+                AnimationLogFile = _animationLogger.Start();
+            }
+            else
+            {
+                _animationLogger.Stop();
+            }
+        }
+    }
+
+    public string AnimationLogFile
+    {
+        get => _animationLogFile;
+        set => SetProperty(ref _animationLogFile, value);
     }
 
     public int LastKengekiAct
@@ -684,6 +720,7 @@ public class TargetViewModel : BaseViewModel
 
         TargetSpeed = _targetService.GetSpeed();
 
+        CurrentAnimation = _targetService.GetCurrentAnimation();
         LastAct = _targetService.GetLastAct();
         LastKengekiAct = _targetService.GetLastKengekiAct();
     }
@@ -716,6 +753,7 @@ public class TargetViewModel : BaseViewModel
 
     private void OnGameNotLoaded()
     {
+        IsAnimationLogEnabled = false;
         IsFreezePostureEnabled = false;
         AreOptionsEnabled = false;
     }

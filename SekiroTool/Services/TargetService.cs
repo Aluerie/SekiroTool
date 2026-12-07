@@ -221,6 +221,9 @@ public class TargetService(IMemoryService memoryService, HookManager hookManager
         return memoryService.IsBitSet(targetingSystemPtr + ChrIns.TargetView.Offset, ChrIns.TargetView.Bit);
     }
 
+    public int GetCurrentAnimation() =>
+        memoryService.Read<int>(GetChrTimeActPtr() + (int)ChrIns.ChrTimeActOffsets.CurrentAnimation);
+
     public int GetLastAct() =>
         memoryService.Read<byte>(GetAiThinkPtr() + (int)ChrIns.AiThinkOffsets.LastAct);
 
@@ -281,6 +284,10 @@ public class TargetService(IMemoryService memoryService, HookManager hookManager
     private IntPtr GetChrResistPtr() =>
         memoryService.FollowPointers(CodeCaveOffsets.Base + CodeCaveOffsets.LockedTarget,
             ChrIns.ChrResistModule, true);
+
+    private IntPtr GetChrTimeActPtr() =>
+        memoryService.FollowPointers(CodeCaveOffsets.Base + CodeCaveOffsets.LockedTarget,
+            ChrIns.ChrTimeActModule, true);
 
     private IntPtr GetChrBehaviorPtr() =>
         memoryService.FollowPointers(CodeCaveOffsets.Base + CodeCaveOffsets.LockedTarget,
