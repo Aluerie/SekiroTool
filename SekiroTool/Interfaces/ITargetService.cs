@@ -5,6 +5,7 @@ public interface ITargetService
     void ToggleTargetHook(bool isEnabled);
 
     nint GetTargetChrIns();
+    void ClearLockedTarget();
     
     void SetHp(int hp);
     int GetCurrentHp();

@@ -749,11 +749,15 @@ public class TargetViewModel : BaseViewModel
     private void OnGameLoaded()
     {
         AreOptionsEnabled = true;
+        _animationLogger.IsPaused = false;
     }
 
     private void OnGameNotLoaded()
     {
-        IsAnimationLogEnabled = false;
+        // Animation logging stays on through loading screens, so a whole playthrough can be logged in one go. The
+        // locked-on enemy is freed by the load, so forget it until the next lock-on.
+        _animationLogger.IsPaused = true;
+        _targetService.ClearLockedTarget();
         IsFreezePostureEnabled = false;
         AreOptionsEnabled = false;
     }

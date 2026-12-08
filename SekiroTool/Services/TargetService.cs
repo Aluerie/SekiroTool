@@ -38,6 +38,9 @@ public class TargetService(IMemoryService memoryService, HookManager hookManager
     public nint GetTargetChrIns() =>
         memoryService.Read<nint>(CodeCaveOffsets.Base + CodeCaveOffsets.LockedTarget);
 
+    public void ClearLockedTarget() =>
+        memoryService.Write(CodeCaveOffsets.Base + CodeCaveOffsets.LockedTarget, (nint)0);
+
     public void SetHp(int hp) =>
         memoryService.Write(GetChrDataPtr() + (int)ChrIns.ChrDataOffsets.Hp, hp);
 

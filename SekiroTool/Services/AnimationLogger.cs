@@ -10,6 +10,9 @@ namespace SekiroTool.Services;
 /// <summary>
 /// Writes every animation change of the locked-on target to a CSV file, with a precise wall-clock time, so a
 /// screen recording made at the same time can be cut into one clip per animation.
+///
+/// The target is the last enemy locked on, even after the lock is lost, so it can run through a whole playthrough:
+/// each row names its enemy, and it pauses during loading screens.
 /// </summary>
 public sealed class AnimationLogger(ITargetService targetService)
 {
@@ -18,6 +21,14 @@ public sealed class AnimationLogger(ITargetService targetService)
 
     private Thread? _thread;
     private volatile bool _running;
+    private volatile bool _paused;
+
+    /// <summary>While paused (a loading screen), nothing is read or written.</summary>
+    public bool IsPaused
+    {
+        get => _paused;
+        set => _paused = value;
+    }
 
     public static string LogFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SekiroTool", "AnimationLogs");
@@ -54,11 +65,20 @@ public sealed class AnimationLogger(ITargetService targetService)
         try
         {
             using var writer = new StreamWriter(path, false, new UTF8Encoding(false)) { NewLine = "\n" };
-            writer.WriteLine("unix_ms,npc_id,act,kengeki_act,animation");
+            // new_target is 1 on the first row of a target (a new lock-on, or after a loading screen): that animation
+            // was already playing, so it didn't start at that time.
+            writer.WriteLine("unix_ms,npc_id,act,kengeki_act,animation,new_target");
             nint lastTarget = 0;
             int lastAnimation = int.MinValue;
             while (_running)
             {
+                if (_paused)
+                {
+                    lastTarget = 0;
+                    Thread.Sleep(50);
+                    continue;
+                }
+
                 nint target = targetService.GetTargetChrIns();
                 if (target != 0)
                 {
@@ -66,8 +86,9 @@ public sealed class AnimationLogger(ITargetService targetService)
                     if (animation != lastAnimation || target != lastTarget)
                     {
                         string time = NowUnixMs().ToString("F3", CultureInfo.InvariantCulture);
+                        int newTarget = target != lastTarget ? 1 : 0;
                         writer.WriteLine(
-                            $"{time},{targetService.GetCharacterId()},{targetService.GetLastAct()},{targetService.GetLastKengekiAct()},{animation}");
+                            $"{time},{targetService.GetCharacterId()},{targetService.GetLastAct()},{targetService.GetLastKengekiAct()},{animation},{newTarget}");
                         writer.Flush();
                         lastAnimation = animation;
                         lastTarget = target;
