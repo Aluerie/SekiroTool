@@ -434,6 +434,7 @@ public class SettingsViewModel : BaseViewModel
         
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsDisableMenuMusicEnabled) _settingsService.ToggleDisableMusic(true);
+        if (IsNoCutsceneEnabled) _settingsService.ToggleDisableCutscenes(true);
     }
 
     private void OnGameEarlyAttached()
