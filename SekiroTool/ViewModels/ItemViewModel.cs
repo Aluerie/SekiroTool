@@ -149,6 +149,8 @@ public class ItemViewModel : BaseViewModel
         }
     }
     
+    private const int MaxSpawnQuantity = 999;
+
     private int _maxQuantity;
 
     public int MaxQuantity
@@ -200,8 +202,10 @@ public class ItemViewModel : BaseViewModel
             SetProperty(ref _selectedItem, value);
             if (_selectedItem == null) return;
 
+            // StackSize is the in-pouch cap, so it stays the default quantity, but stackable
+            // items may be spawned past it; the game decides what to do with the extra.
             QuantityEnabled = _selectedItem.StackSize > 1;
-            MaxQuantity = _selectedItem.StackSize;
+            MaxQuantity = QuantityEnabled ? MaxSpawnQuantity : 1;
             SelectedQuantity = _selectedItem.StackSize;
           
         }
