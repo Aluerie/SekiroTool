@@ -360,9 +360,22 @@
                                             </ControlTemplate>
                                         </ProgressBar.Template>
                                     </ProgressBar>
-                                    <TextBlock
-                                        Text="{Binding TargetPoiseTimer, StringFormat={}Poise: {0:F1}s, Mode=OneWay}"
-                                        HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                                Margin="0,2,0,0">
+                                        <TextBlock
+                                            Text="{Binding TargetPoiseTimer, StringFormat={}Poise: {0:F1}s, Mode=OneWay}"
+                                            VerticalAlignment="Center" />
+                                        <CheckBox Content="Freeze Poise" Margin="10,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsFreezePoiseEnabled}">
+                                            <CheckBox.IsEnabled>
+                                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                                    <Binding Path="AreOptionsEnabled" />
+                                                    <Binding Path="IsValidTarget" />
+                                                </MultiBinding>
+                                            </CheckBox.IsEnabled>
+                                        </CheckBox>
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <Grid Grid.Row="1" Grid.RowSpan="2">

@@ -54,11 +54,12 @@ public partial class MainWindow : Window
         _nopManager = new NopManager(_memoryService, _stateService);
         _hotkeyManager = new HotkeyManager(_memoryService);
 
-        _playerService = new PlayerService(_memoryService, hookManager);
+        var infinitePoiseHook = new InfinitePoiseHook(_memoryService, hookManager);
+        _playerService = new PlayerService(_memoryService, hookManager, infinitePoiseHook);
         IReminderService reminderService = new ReminderService(_memoryService);
         ITravelService travelService = new TravelService(_memoryService, hookManager);
         IEnemyService enemyService = new EnemyService(_memoryService, hookManager, reminderService);
-        ITargetService targetService = new TargetService(_memoryService, hookManager, reminderService);
+        ITargetService targetService = new TargetService(_memoryService, hookManager, infinitePoiseHook, reminderService);
         IDebugDrawService debugDrawService = new DebugDrawService(_memoryService, _stateService, _nopManager);
         IEventService eventService = new EventService(_memoryService);
         IUtilityService utilityService = new UtilityService(_memoryService, hookManager);

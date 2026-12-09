@@ -225,15 +225,23 @@ c6 05 00 00 00 00 02    mov    BYTE PTR [rip+0x0],0x2        # 2a &lt;set_up+0x7
 e9 00 00 00 00          jmp    31 &lt;exit+0x5&gt;</value>
     </data>
     <data name="InfinitePoise" xml:space="preserve">
-        <value>50                      push   rax
-48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # 8 &lt;_main+0x8&gt;
+        <value>80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # player flag
+74 1a                   je     23 &lt;check_target&gt;
+50                      push   rax
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # WorldChrMan
 48 8b 80 88 00 00 00    mov    rax,QWORD PTR [rax+0x88]
 48 3b 46 08             cmp    rax,QWORD PTR [rsi+0x8]
 58                      pop    rax
-0f 84 00 00 00 00       je     1a &lt;_main+0x1a&gt;
-4c 89 bc 24 a0 00 00    mov    QWORD PTR [rsp+0xa0],r15
-00
-e9 00 00 00 00          jmp    27 &lt;_main+0x27&gt;</value>
+0f 84 00 00 00 00       je     skip
+80 3d 00 00 00 00 00    cmp    BYTE PTR [rip+0x0],0x0        # target flag
+74 13                   je     3f &lt;original&gt;
+50                      push   rax
+48 8b 05 00 00 00 00    mov    rax,QWORD PTR [rip+0x0]        # locked target
+48 3b 46 08             cmp    rax,QWORD PTR [rsi+0x8]
+58                      pop    rax
+0f 84 00 00 00 00       je     skip
+4c 89 bc 24 a0 00 00 00 mov    QWORD PTR [rsp+0xa0],r15
+e9 00 00 00 00          jmp    return</value>
     </data>
     <data name="NoClip_Triggers" xml:space="preserve">
         <value>41 83 f9 0b             cmp    r9d,0xb

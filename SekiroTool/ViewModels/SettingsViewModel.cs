@@ -114,6 +114,7 @@ public class SettingsViewModel : BaseViewModel
             new("Set Target One HP", HotkeyActions.SetTargetOneHp),
             new("Target Custom HP", HotkeyActions.TargetCustomHp),
             new("Freeze Target Posture", HotkeyActions.FreezeTargetPosture),
+            new("Freeze Target Poise", HotkeyActions.FreezeTargetPoise),
             new("Set Target One Posture", HotkeyActions.SetTargetOnePosture),
             new("Target Custom Posture", HotkeyActions.TargetCustomPosture),
             new("Show All Resistances", HotkeyActions.ShowAllResistances),

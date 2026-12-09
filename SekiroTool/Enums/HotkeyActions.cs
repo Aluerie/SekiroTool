@@ -50,6 +50,7 @@ public enum HotkeyActions
     SetTargetOneHp,
     TargetCustomHp,
     FreezeTargetPosture,
+    FreezeTargetPoise,
     SetTargetOnePosture,
     TargetCustomPosture,
     ShowAllResistances,

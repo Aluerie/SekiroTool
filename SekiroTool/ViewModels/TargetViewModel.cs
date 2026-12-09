@@ -38,6 +38,7 @@ public class TargetViewModel : BaseViewModel
     private float _targetMaxPoise;
     private float _targetPoiseTimer;
     private bool _showPoise;
+    private bool _isFreezePoiseEnabled;
 
     private int _targetCurrentPoison;
     private int _targetMaxPoison;
@@ -270,6 +271,16 @@ public class TargetViewModel : BaseViewModel
     {
         get => _targetPoiseTimer;
         set => SetProperty(ref _targetPoiseTimer, value);
+    }
+
+    public bool IsFreezePoiseEnabled
+    {
+        get => _isFreezePoiseEnabled;
+        set
+        {
+            if (SetProperty(ref _isFreezePoiseEnabled, value))
+                _targetService.ToggleFreezePoise(_isFreezePoiseEnabled);
+        }
     }
 
     public bool ShowPoise
@@ -581,6 +592,8 @@ public class TargetViewModel : BaseViewModel
         _hotkeyManager.RegisterAction(HotkeyActions.TargetCustomHp, () => ExecuteTargetAction(SetCustomHp));
         _hotkeyManager.RegisterAction(HotkeyActions.FreezeTargetPosture,
             () => ExecuteTargetAction(() => IsFreezePostureEnabled = !IsFreezePostureEnabled));
+        _hotkeyManager.RegisterAction(HotkeyActions.FreezeTargetPoise,
+            () => ExecuteTargetAction(() => IsFreezePoiseEnabled = !IsFreezePoiseEnabled));
         _hotkeyManager.RegisterAction(HotkeyActions.SetTargetOnePosture,
             () => ExecuteTargetAction(() => SetPosture(1)));
         _hotkeyManager.RegisterAction(HotkeyActions.TargetCustomPosture,
@@ -759,6 +772,7 @@ public class TargetViewModel : BaseViewModel
         _animationLogger.IsPaused = true;
         _targetService.ClearLockedTarget();
         IsFreezePostureEnabled = false;
+        IsFreezePoiseEnabled = false;
         AreOptionsEnabled = false;
     }
 

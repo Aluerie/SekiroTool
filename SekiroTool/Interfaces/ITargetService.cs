@@ -38,6 +38,7 @@ public interface ITargetService
     bool IsNoDamageEnabled();
     
     void ToggleFreezePosture(bool isEnabled);
+    void ToggleFreezePoise(bool isEnabled);
 
     float GetSpeed();
     void SetSpeed(float speed);

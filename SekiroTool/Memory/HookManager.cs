@@ -50,6 +50,8 @@ namespace SekiroTool.Memory
             return hookBytes;
         }
 
+        public bool IsHookInstalled(nint key) => _hookRegistry.ContainsKey(key);
+
         public void UninstallHook(nint key)
         {
             if (!_hookRegistry.TryGetValue(key, out HookData hookToUninstall)) return;

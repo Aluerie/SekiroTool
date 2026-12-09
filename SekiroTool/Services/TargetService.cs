@@ -6,7 +6,11 @@ using static SekiroTool.Memory.Offsets;
 
 namespace SekiroTool.Services;
 
-public class TargetService(IMemoryService memoryService, HookManager hookManager, IReminderService reminderService) : ITargetService
+public class TargetService(
+    IMemoryService memoryService,
+    HookManager hookManager,
+    InfinitePoiseHook infinitePoiseHook,
+    IReminderService reminderService) : ITargetService
 {
     #region Public Methods
 
@@ -161,6 +165,8 @@ public class TargetService(IMemoryService memoryService, HookManager hookManager
             hookManager.UninstallHook(code);
         }
     }
+
+    public void ToggleFreezePoise(bool isEnabled) => infinitePoiseHook.SetTarget(isEnabled);
 
     public float GetSpeed() =>
         memoryService.Read<float>(GetChrBehaviorPtr() + (int)ChrIns.ChrBehaviorOffsets.AnimationSpeed);

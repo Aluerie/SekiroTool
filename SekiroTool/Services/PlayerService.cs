@@ -8,7 +8,8 @@ using static SekiroTool.Memory.Offsets;
 
 namespace SekiroTool.Services;
 
-public class PlayerService(IMemoryService memoryService, HookManager hookManager) : IPlayerService
+public class PlayerService(IMemoryService memoryService, HookManager hookManager, InfinitePoiseHook infinitePoiseHook)
+    : IPlayerService
 {
     private Position _position1 = new();
     private Position _position2 = new();
@@ -307,32 +308,7 @@ public class PlayerService(IMemoryService memoryService, HookManager hookManager
         memoryService.Write(DebugFlags.Base + DebugFlags.PlayerSilent, isEnabled);
     }
 
-    public void TogglePlayerInfinitePoise(bool isEnabled)
-    {
-        var code = CodeCaveOffsets.Base + CodeCaveOffsets.InfinitePoise;
-        if (isEnabled)
-        {
-            var worldChrMan = WorldChrMan.Base;
-            var hookLoc = Hooks.InfinitePoise;
-            var skippedStaggerLoc = hookLoc + 0x429;
-
-            var bytes = AsmLoader.GetAsmBytes(AsmScript.InfinitePoise);
-            AsmHelper.WriteRelativeOffsets(bytes, [
-                (code + 0x1, worldChrMan, 7, 0x1 + 3),
-                (code + 0x14, skippedStaggerLoc, 6, 0x14 + 2),
-                (code + 0x22, hookLoc + 8, 5, 0x22 + 1)
-            ]);
-
-
-            memoryService.WriteBytes(code, bytes);
-            hookManager.InstallHook(code, hookLoc,
-                [0x4C, 0x89, 0xBC, 0x24, 0xA0, 0x00, 0x00, 0x00]);
-        }
-        else
-        {
-            hookManager.UninstallHook(code);
-        }
-    }
+    public void TogglePlayerInfinitePoise(bool isEnabled) => infinitePoiseHook.SetPlayer(isEnabled);
 
     public void ToggleInfiniteBuffs(bool isEnabled)
     {

@@ -25,8 +25,6 @@ public static class CodeCaveOffsets
     public const int SpeedScaleX = 0x304;
     public const int CoordsUpdate = 0x310;    // 0x14C
 
-    public const int InfinitePoise = 0x500;
-
     public const int ButterflyNoSummons = 0x540;
 
     
@@ -76,5 +74,9 @@ public static class CodeCaveOffsets
 
     public const int ChrInsByEntityIdResult = 0x1750; //0x12?
     public const int EntityIdInput = 0x1780;
+
+    public const int InfinitePoisePlayerFlag = 0x17A0;
+    public const int InfinitePoiseTargetFlag = 0x17A1;
+    public const int InfinitePoise = 0x17B0; //0x4C
 
 }
