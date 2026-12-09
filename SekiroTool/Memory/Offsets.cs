@@ -100,7 +100,15 @@ public static class Offsets
         {
             // The animation the character is playing, e.g. 3070 for a3070; it changes the moment a new one starts.
             CurrentAnimation = 0x100,
+
+            // A ring of the last frames' animation states: 10 entries of 0x14 bytes, each
+            // {int animation, float previous time, float time, float length, int stamp}. The newest is the one with
+            // the highest stamp; the ring's head index can point one entry ahead of what has been written.
+            AnimationHistory = 0x20,
         }
+
+        public const int AnimationHistoryCount = 10;
+        public const int AnimationHistoryEntrySize = 0x14;
 
         public enum ChrBehaviorOffsets
         {

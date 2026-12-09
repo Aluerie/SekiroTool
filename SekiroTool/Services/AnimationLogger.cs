@@ -19,6 +19,11 @@ public sealed class AnimationLogger(ITargetService targetService)
     // Milliseconds between reads; the timer resolution is raised to 1 ms while logging so this holds.
     private const int PollInterval = 2;
 
+    // Seconds: how far an animation's time must jump back to count as starting over, and how close to its end the
+    // time must have been for the jump to be a loop (a walk cycle) instead.
+    private const float RestartJump = 0.05f;
+    private const float LoopEnd = 0.25f;
+
     private Thread? _thread;
     private volatile bool _running;
     private volatile bool _paused;
@@ -66,10 +71,12 @@ public sealed class AnimationLogger(ITargetService targetService)
         {
             using var writer = new StreamWriter(path, false, new UTF8Encoding(false)) { NewLine = "\n" };
             // new_target is 1 on the first row of a target (a new lock-on, or after a loading screen): that animation
-            // was already playing, so it didn't start at that time.
-            writer.WriteLine("unix_ms,npc_id,act,kengeki_act,animation,new_target");
+            // was already playing, so it didn't start at that time. restart is 1 when the same animation started over
+            // (an attack the AI gave up on and picked again), which the animation id alone doesn't show.
+            writer.WriteLine("unix_ms,npc_id,act,kengeki_act,animation,new_target,restart");
             nint lastTarget = 0;
             int lastAnimation = int.MinValue;
+            float lastTime = 0, lastLength = 0;
             while (_running)
             {
                 if (_paused)
@@ -83,15 +90,32 @@ public sealed class AnimationLogger(ITargetService targetService)
                 if (target != 0)
                 {
                     int animation = targetService.GetCurrentAnimation();
-                    if (animation != lastAnimation || target != lastTarget)
+                    var (timedAnimation, animTime, animLength) = targetService.GetAnimationTime();
+                    bool timed = timedAnimation == animation;
+                    // Its time jumped back, and not because it looped: a loop wraps from its last frames.
+                    bool restart = timed && animation == lastAnimation && target == lastTarget
+                                   && animTime < lastTime - RestartJump && lastTime < lastLength - LoopEnd;
+                    if (animation != lastAnimation || target != lastTarget || restart)
                     {
                         string time = NowUnixMs().ToString("F3", CultureInfo.InvariantCulture);
                         int newTarget = target != lastTarget ? 1 : 0;
                         writer.WriteLine(
-                            $"{time},{targetService.GetCharacterId()},{targetService.GetLastAct()},{targetService.GetLastKengekiAct()},{animation},{newTarget}");
+                            $"{time},{targetService.GetCharacterId()},{targetService.GetLastAct()},{targetService.GetLastKengekiAct()},{animation},{newTarget},{(restart ? 1 : 0)}");
                         writer.Flush();
                         lastAnimation = animation;
                         lastTarget = target;
+                    }
+
+                    // Only trust the time once the history has caught up with the animation the id names.
+                    if (timed)
+                    {
+                        lastTime = animTime;
+                        lastLength = animLength;
+                    }
+                    else
+                    {
+                        lastTime = 0;
+                        lastLength = 0;
                     }
                 }
 

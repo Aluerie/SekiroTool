@@ -56,6 +56,10 @@ public interface ITargetService
     bool IsTargetViewEnabled();
     
     int GetCurrentAnimation();
+
+    /// <summary>The newest frame's animation, how far into it the character is, and its length, in seconds.</summary>
+    (int Animation, float Time, float Length) GetAnimationTime();
+
     int GetLastAct();
     int GetLastKengekiAct();
     void ForceAct(int act);

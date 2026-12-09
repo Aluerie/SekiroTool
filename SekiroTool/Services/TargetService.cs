@@ -233,6 +233,22 @@ public class TargetService(
     public int GetCurrentAnimation() =>
         memoryService.Read<int>(GetChrTimeActPtr() + (int)ChrIns.ChrTimeActOffsets.CurrentAnimation);
 
+    public (int Animation, float Time, float Length) GetAnimationTime()
+    {
+        int size = ChrIns.AnimationHistoryEntrySize;
+        byte[] ring = memoryService.ReadBytes(
+            GetChrTimeActPtr() + (int)ChrIns.ChrTimeActOffsets.AnimationHistory, ChrIns.AnimationHistoryCount * size);
+        int newest = 0;
+        for (int i = 1; i < ChrIns.AnimationHistoryCount; i++)
+        {
+            if (BitConverter.ToInt32(ring, i * size + 0x10) > BitConverter.ToInt32(ring, newest * size + 0x10))
+                newest = i;
+        }
+
+        int at = newest * size;
+        return (BitConverter.ToInt32(ring, at), BitConverter.ToSingle(ring, at + 0x8), BitConverter.ToSingle(ring, at + 0xC));
+    }
+
     public int GetLastAct() =>
         memoryService.Read<byte>(GetAiThinkPtr() + (int)ChrIns.AiThinkOffsets.LastAct);
 
