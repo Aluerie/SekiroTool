@@ -1,5 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 using SekiroTool.Enums;
+using SekiroTool.GameIds;
 using SekiroTool.Interfaces;
 using SekiroTool.Memory;
 using SekiroTool.Models;
@@ -195,19 +196,43 @@ public class PlayerService(IMemoryService memoryService, HookManager hookManager
         memoryService.AllocateAndExecute(bytes);
     }
 
+    // Resting at an idol posts two requests keyed by the idol's entity id: "regene" (heal, refill)
+    // and "respawn" (fade, then reset every enemy, their aggro and the map, 1.33 s later). Each
+    // registered idol picks up requests for its own id on the game thread, so posting them for the
+    // current area's idol rests exactly like the idol menu does, without being at the idol.
     public void Rest()
     {
-        var bytes = AsmLoader.GetAsmBytes(AsmScript.Rest);
-        var playerIns = memoryService.FollowPointers(WorldChrMan.Base, [
-            WorldChrMan.PlayerIns
-        ], true);
-        if (playerIns == 0) return;
-        AsmHelper.WriteAbsoluteAddresses(bytes, [
-            (playerIns, 0x4 + 2),
-            (Functions.Rest, 0x13 + 2)
-        ]);
+        var areaIndex = memoryService.Read<int>(memoryService.Read<nint>(FieldArea.Base) +
+                                                FieldArea.CurrentWorldBlockIndex);
+        if (!_idolsByAreaIndex.TryGetValue(areaIndex, out var idolId)) return;
+        if (!TryGetIdolRequestSlots(out var regeneRequest, out var respawnRequest)) return;
 
-        memoryService.AllocateAndExecute(bytes);
+        ApplySpecialEffect(SpecialEffect.IdolRestFade);
+        memoryService.Write(regeneRequest, idolId);
+        memoryService.Write(respawnRequest, idolId);
+    }
+
+    // IdolRequests.Base is the call to the per-frame function that moves pending idol requests to
+    // current ones: four "mov eax, [rip+pending]; mov [rip+current], eax" pairs, in the order
+    // LevelUpFirst, LevelUp, Regene, Respawn. Read the pending slots from it so this works on
+    // every patch, and bail out if the code doesn't look like that.
+    private bool TryGetIdolRequestSlots(out nint regeneRequest, out nint respawnRequest)
+    {
+        regeneRequest = respawnRequest = 0;
+        nint callSite = IdolRequests.Base;
+        if (callSite == 0 ||memoryService.Read<byte>(callSite) != 0xE8) return false;
+        var flip = callSite + 5 + memoryService.Read<int>(callSite + 1);
+
+        regeneRequest = ReadMovEaxRipTarget(flip + 0x18);
+        respawnRequest = ReadMovEaxRipTarget(flip + 0x24);
+        return regeneRequest != 0 && respawnRequest != 0;
+    }
+
+    private nint ReadMovEaxRipTarget(nint instruction)
+    {
+        // 8B 05 disp32: mov eax, [rip+disp32]
+        if (memoryService.Read<ushort>(instruction) != 0x058B) return 0;
+        return instruction + 6 + memoryService.Read<int>(instruction + 2);
     }
 
     public void SetAttackPower(int attackPower)
