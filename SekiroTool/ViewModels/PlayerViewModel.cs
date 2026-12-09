@@ -690,7 +690,7 @@ public class PlayerViewModel : BaseViewModel
 
     private void SetRemoveConfetti()
     {
-        _playerService.RemoveSpecialEffect(SpecialEffect.Confetti);
+        foreach (var effect in SpecialEffect.ConfettiEffects) _playerService.RemoveSpecialEffect(effect);
     }
 
     private void SetRemoveGachiin()
@@ -701,7 +701,7 @@ public class PlayerViewModel : BaseViewModel
 
     private void SetApplyConfetti()
     {
-        _playerService.ApplySpecialEffect(SpecialEffect.Confetti);
+        foreach (var effect in SpecialEffect.ConfettiEffects) _playerService.ApplySpecialEffect(effect);
     }
     
     private void SetApplyGachiin()

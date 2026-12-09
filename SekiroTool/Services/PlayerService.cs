@@ -345,12 +345,12 @@ public class PlayerService(IMemoryService memoryService, HookManager hookManager
 
             var bytes = AsmLoader.GetAsmBytes(AsmScript.InfiniteConfetti);
             AsmHelper.WriteRelativeOffsets(bytes, [
-                (infiniteConfettiCaveLoc + 0x19, originalRetJmp, 5, 0x19 + 1), //jmp return 1
-                (infiniteConfettiCaveLoc + 0x1e, confettiFlag, 7, 0x1e + 2), //cmp byte     
-                (infiniteConfettiCaveLoc + 0x2a, originalRetJmp, 5, 0x2a + 1),
-                (infiniteConfettiCaveLoc + 0x2f, gachiinFlag, 7, 0x2f + 2),
-                (infiniteConfettiCaveLoc + 0x3b, originalRetJmp, 5, 0x3b + 1),
-                (infiniteConfettiCaveLoc + 0x47, originalRetJmp, 5, 0x47 + 1)
+                (infiniteConfettiCaveLoc + 0x22, originalRetJmp, 5, 0x22 + 1), //jmp return 1
+                (infiniteConfettiCaveLoc + 0x27, confettiFlag, 7, 0x27 + 2), //cmp byte
+                (infiniteConfettiCaveLoc + 0x33, originalRetJmp, 5, 0x33 + 1),
+                (infiniteConfettiCaveLoc + 0x38, gachiinFlag, 7, 0x38 + 2),
+                (infiniteConfettiCaveLoc + 0x44, originalRetJmp, 5, 0x44 + 1),
+                (infiniteConfettiCaveLoc + 0x50, originalRetJmp, 5, 0x50 + 1)
             ]);
             memoryService.WriteBytes(infiniteConfettiCaveLoc, bytes);
             hookManager.InstallHook(infiniteConfettiCaveLoc, hookLoc,
