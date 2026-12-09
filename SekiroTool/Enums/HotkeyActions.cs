@@ -30,7 +30,8 @@ public enum HotkeyActions
     IncreaseDamageMultiplier,
     DecreaseDamageMultiplier,
     ToggleDamageMultiplier,
-    
+    Rest,
+
     SkipDragonPhaseOne,
     TriggerDragonFinalAttack,
     NoButterflySummons,

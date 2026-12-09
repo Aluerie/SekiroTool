@@ -262,14 +262,16 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
-                <!-- <StackPanel Grid.Column="1"> -->
-                <!--     <Button Content="Rest" -->
-                <!--             Width="150" -->
-                <!--             Margin="0, 3, 0,0" -->
-                <!-- -->
-                <!--             IsEnabled="{Binding AreOptionsEnabled}"> -->
-                <!--     </Button> -->
-                <!-- </StackPanel> -->
+                <Button Grid.Column="1"
+                        Content="Rest"
+                        Width="100"
+                        Height="25"
+                        Margin="10,0,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        ToolTip="Rest as if at a Sculptor's Idol, from anywhere"
+                        IsEnabled="{Binding AreOptionsEnabled}"
+                        Command="{Binding SetRestCommand}" />
             </Grid>
 
             <Grid Grid.Row="5" Margin="0,10,0,10">

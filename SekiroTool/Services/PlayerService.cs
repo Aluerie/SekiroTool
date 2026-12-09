@@ -200,6 +200,7 @@ public class PlayerService(IMemoryService memoryService, HookManager hookManager
         var playerIns = memoryService.FollowPointers(WorldChrMan.Base, [
             WorldChrMan.PlayerIns
         ], true);
+        if (playerIns == 0) return;
         AsmHelper.WriteAbsoluteAddresses(bytes, [
             (playerIns, 0x4 + 2),
             (Functions.Rest, 0x13 + 2)

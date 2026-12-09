@@ -573,6 +573,7 @@ public class PlayerViewModel : BaseViewModel
         _hotkeyManager.RegisterAction(HotkeyActions.IncreaseDamageMultiplier, () => DamageMultiplier = Math.Min(MaxDamageMultiplier, DamageMultiplier + 0.1));
         _hotkeyManager.RegisterAction(HotkeyActions.DecreaseDamageMultiplier, () => DamageMultiplier = Math.Max(MinDamageMultiplier, DamageMultiplier - 0.1));
         _hotkeyManager.RegisterAction(HotkeyActions.ToggleDamageMultiplier, () => IsDamageMultiplierEnabled = !IsDamageMultiplierEnabled);
+        _hotkeyManager.RegisterAction(HotkeyActions.Rest, Rest);
 
 
     }
@@ -711,6 +712,7 @@ public class PlayerViewModel : BaseViewModel
     
     private void Rest()
     {
+        if (!AreOptionsEnabled) return;
         _playerService.Rest();
     }
 

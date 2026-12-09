@@ -70,6 +70,7 @@ public class SettingsViewModel : BaseViewModel
             new("Increase Damage Multiplier", HotkeyActions.IncreaseDamageMultiplier),
             new("Decrease Damage Multiplier", HotkeyActions.DecreaseDamageMultiplier),
             new("Toggle Damage Multiplier", HotkeyActions.ToggleDamageMultiplier),
+            new("Rest", HotkeyActions.Rest),
         ];
 
         EnemiesHotkeys =
