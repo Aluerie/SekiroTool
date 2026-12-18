@@ -40,6 +40,21 @@ Install Windows Desktop Runtime 4.8 https://dotnet.microsoft.com/en-us/download/
 Unzip the download and run the exe, it does not matter if you open the app before the game or after.
 
 
+## 🛠️ Building
+
+Needs the [.NET SDK](https://dotnet.microsoft.com/download) (any recent version, 8.0 works) and the .NET Framework 4.8 Developer Pack, which Windows 10/11 usually already has. From the repo root:
+
+```powershell
+dotnet build SekiroTool.sln -c Release
+```
+
+The result is `SekiroTool\bin\Release\net48\SekiroTool.exe`. Costura.Fody embeds all the dependency DLLs into it, so this one exe is the whole tool: copy it anywhere and run it. The language folders next to it (`de`, `fr`, ...) are optional translations from Extended.Wpf.Toolkit and aren't needed.
+
+For a debug build (with the debugger attached from VS Code / Rider / Visual Studio), drop `-c Release`; the output goes to `SekiroTool\bin\Debug\net48\`.
+
+Close the running tool before rebuilding, or the build fails because the exe is locked.
+
+
 **Credits**
 - [DSLuaDecompiler](https://github.com/ElaDiDu/DSLuaDecompiler) – For looking at AI scripts  
   by [katalash](https://github.com/katalash) and [ElaDiDu](https://github.com/ElaDiDu)
