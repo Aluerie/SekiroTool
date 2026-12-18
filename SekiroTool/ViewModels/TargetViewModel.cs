@@ -705,11 +705,6 @@ public class TargetViewModel : BaseViewModel
 
 #endif
 
-            TargetMaxPoise = _targetService.GetMaxPoise();
-            TargetMaxPoison = _targetService.GetMaxPoison();
-            TargetMaxBurn = _targetService.GetMaxBurn();
-            TargetMaxShock = _targetService.GetMaxShock();
-
             IsAiFreezeEnabled = _targetService.IsAiFreezeEnabled();
             IsNoAttackEnabled = _targetService.IsNoAttackEnabled();
             IsNoMoveEnabled = _targetService.IsNoMoveEnabled();
@@ -723,6 +718,11 @@ public class TargetViewModel : BaseViewModel
 
         TargetMaxHealth = _targetService.GetMaxHp();
         TargetMaxPosture = _targetService.GetMaxPosture();
+        // Max values can change on the same target, e.g. Guardian Ape (400 poise) rising as Headless Ape (520 poise).
+        TargetMaxPoise = _targetService.GetMaxPoise();
+        TargetMaxPoison = _targetService.GetMaxPoison();
+        TargetMaxBurn = _targetService.GetMaxBurn();
+        TargetMaxShock = _targetService.GetMaxShock();
         TargetCurrentHealth = _targetService.GetCurrentHp();
         TargetCurrentPosture = _targetService.GetCurrentPosture();
         TargetCurrentPoise = _targetService.GetCurrentPoise();
