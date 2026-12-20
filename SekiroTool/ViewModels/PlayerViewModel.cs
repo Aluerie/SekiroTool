@@ -173,7 +173,7 @@ public class PlayerViewModel : BaseViewModel
         }
     }
     
-    private bool _isNoDeathEnabledWithoutKillbox;
+    private bool _isNoDeathEnabledWithoutKillbox = true;
     public bool IsNoDeathEnabledWithoutKillbox
     {
         get => _isNoDeathEnabledWithoutKillbox;
